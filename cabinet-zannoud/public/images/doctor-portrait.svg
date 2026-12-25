@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Portrait du Dr Mohamed Zannoud">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#E6F2F0"/>
+            <stop offset="1" stop-color="#9CCBC3"/>
+        </linearGradient>
+        <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFFFFF"/>
+            <stop offset="1" stop-color="#DCEBE8"/>
+        </linearGradient>
+    </defs>
+    <rect width="800" height="1000" fill="url(#bg)"/>
+    <circle cx="660" cy="170" r="130" fill="#FFFFFF" opacity=".28"/>
+    <circle cx="110" cy="780" r="170" fill="#0F4C45" opacity=".08"/>
+    <circle cx="400" cy="380" r="200" fill="#FFFFFF" opacity=".32"/>
+
+    <path d="M150 1000c0-200 110-310 250-310s250 110 250 310z" fill="url(#coat)"/>
+    <path d="M330 720l70 100 70-100c-21-15-45-23-70-23s-49 8-70 23z" fill="#0F4C45"/>
+    <path d="M330 720l70 100-42 32-72-108z" fill="#E6F2F0"/>
+    <path d="M470 720l-70 100 42 32 72-108z" fill="#E6F2F0"/>
+    <path d="M322 740c-22 118 38 196 88 196s110-78 88-196" fill="none" stroke="#0F4C45" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="498" cy="930" r="30" fill="#0F4C45"/>
+    <circle cx="498" cy="930" r="14" fill="#C8E3DE"/>
+
+    <rect x="360" y="630" width="80" height="105" rx="36" fill="#D9A47E"/>
+    <ellipse cx="290" cy="540" rx="18" ry="30" fill="#E8B58C"/>
+    <ellipse cx="510" cy="540" rx="18" ry="30" fill="#E8B58C"/>
+    <ellipse cx="400" cy="520" rx="110" ry="130" fill="#E8B58C"/>
+    <path d="M290 505c-8-88 44-155 110-155s118 67 110 155c-13-40-31-64-60-76-38 21-98 26-142 4-10 19-16 44-18 72z" fill="#2C2A2A"/>
+    <path d="M338 505q22-13 44 0" fill="none" stroke="#2C2A2A" stroke-width="8" stroke-linecap="round"/>
+    <path d="M418 505q22-13 44 0" fill="none" stroke="#2C2A2A" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="360" cy="532" r="8" fill="#2C2A2A"/>
+    <circle cx="440" cy="532" r="8" fill="#2C2A2A"/>
+    <path d="M400 548v34q0 10-12 12" fill="none" stroke="#C98F68" stroke-width="6" stroke-linecap="round"/>
+    <path d="M368 610q32 22 64 0" fill="none" stroke="#8A4B3A" stroke-width="7" stroke-linecap="round"/>
+</svg>
