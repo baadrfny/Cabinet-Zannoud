@@ -36,6 +36,28 @@ final class MoroccanPhone
     }
 
     /**
+     * Digits-only national number (e.g. 612345678), useful for format-agnostic phone search.
+     */
+    public static function nationalDigits(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+        if (str_starts_with($digits, '00212')) {
+            return substr($digits, 5);
+        }
+
+        if (str_starts_with($digits, '212')) {
+            return substr($digits, 3);
+        }
+
+        if (str_starts_with($digits, '0')) {
+            return substr($digits, 1);
+        }
+
+        return $digits;
+    }
+
+    /**
      * Digits-only international number suitable for wa.me links (e.g. 212609394966).
      */
     public static function whatsappNumber(string $phone): string

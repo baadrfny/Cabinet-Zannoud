@@ -174,3 +174,294 @@
         transform: translateX(0);
     }
 }
+
+/* ===== Admin dark theme ===== */
+body:has([data-admin-sidebar]) {
+    color-scheme: dark;
+    --color-slate-50: #0a1f19;
+    --color-slate-100: #112e25;
+    --color-slate-200: #1f4538;
+    --color-slate-300: #2c5245;
+    --color-slate-400: #7f9d91;
+    --color-slate-500: #93a9a0;
+    --color-slate-600: #b1c4bc;
+    --color-slate-700: #c9d9d2;
+    --color-slate-800: #e1ece7;
+    --color-slate-900: #effcf6;
+    --color-slate-950: #f7fffc;
+    --color-gray-50: #0a1f19;
+    --color-gray-100: #112e25;
+    --color-gray-200: #1f4538;
+    --color-gray-300: #2c5245;
+    --color-gray-400: #7f9d91;
+    --color-gray-500: #93a9a0;
+    --color-gray-600: #b1c4bc;
+    --color-gray-700: #c9d9d2;
+    --color-gray-800: #e1ece7;
+    --color-gray-900: #effcf6;
+    --color-brand-50: #0a1f19;
+    --color-brand-100: #112e25;
+    --color-brand-200: #1f4538;
+    --color-brand-300: #2c5245;
+    --color-brand-400: #3b7a63;
+    --color-brand-500: #2f8a69;
+    --color-brand-600: #4cc79a;
+    --color-brand-700: #5fd3a8;
+    --color-brand-800: #7ee0b9;
+    --color-brand-900: #d5f2e5;
+    --color-brand-950: #effcf6;
+    --color-medical-50: #0d242c;
+    --color-medical-100: #12313a;
+    --color-medical-200: #1a4652;
+    --color-medical-300: #24606e;
+    --color-medical-400: #2d8ca0;
+    --color-medical-500: #22d3ee;
+    --color-medical-600: #0e7490;
+    --color-medical-700: #17765a;
+    --color-medical-800: #0b5d49;
+    --color-medical-900: #084235;
+    --color-amber-50: #2a2312;
+    --color-amber-100: #3a2f14;
+    --color-amber-200: #5a4a1c;
+    --color-amber-500: #fbbf24;
+    --color-amber-600: #f59e0b;
+    --color-amber-700: #fcd97a;
+    --color-amber-800: #fde6a8;
+    --color-amber-900: #fde6a8;
+    --color-amber-950: #fef0c7;
+    --color-emerald-50: #0d2a20;
+    --color-emerald-100: #123a2c;
+    --color-emerald-200: #1f5f4a;
+    --color-emerald-500: #10b981;
+    --color-emerald-600: #17765a;
+    --color-emerald-700: #6ee7b7;
+    --color-emerald-800: #a7f3d0;
+    --color-emerald-900: #d1fae5;
+    --color-rose-50: #2a161a;
+    --color-rose-100: #3a1d22;
+    --color-rose-200: #5a2a33;
+    --color-rose-400: #fb7185;
+    --color-rose-500: #f43f5e;
+    --color-rose-600: #fb7185;
+    --color-rose-700: #fda4af;
+    --color-rose-800: #fecdd3;
+    --color-rose-900: #ffe4e6;
+    background:
+        radial-gradient(52% 42% at 12% 4%, rgb(52 211 153 / 0.14), transparent 70%),
+        radial-gradient(46% 42% at 92% 72%, rgb(167 139 250 / 0.12), transparent 72%),
+        #061510;
+    color: #e1ece7;
+}
+
+body:has([data-admin-sidebar]) .bg-white {
+    background-color: #0c241d;
+}
+
+body:has([data-admin-sidebar]) .bg-slate-900 {
+    background-color: #0b211a;
+}
+
+body:has([data-admin-sidebar]) .bg-medical-700 {
+    background: linear-gradient(135deg, #17765a, #0e7490);
+    box-shadow: 0 0 18px rgb(34 211 238 / 0.22);
+}
+
+body:has([data-admin-sidebar]) .text-medical-700 {
+    color: #7ee0b9;
+}
+
+body:has([data-admin-sidebar]) [data-admin-sidebar] {
+    background: linear-gradient(180deg, #0c241d, #081b15);
+    border-color: #1a3a30;
+    box-shadow: 16px 0 40px rgb(0 0 0 / 0.28);
+}
+
+body:has([data-admin-sidebar]) [data-admin-sidebar] > div:first-child {
+    border-color: #1a3a30;
+}
+
+body:has([data-admin-sidebar]) [data-admin-sidebar] nav a {
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body:has([data-admin-sidebar]) [data-admin-sidebar] nav a:hover {
+    background-color: rgb(34 211 238 / 0.07);
+    color: #effcf6;
+}
+
+body:has([data-admin-sidebar]) header.sticky {
+    background: rgb(8 27 21 / 0.86);
+    border-color: #1a3a30;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
+    backdrop-filter: blur(16px);
+}
+
+body:has([data-admin-sidebar]) .card {
+    border: 1px solid #1c4538;
+    background: linear-gradient(155deg, rgb(18 48 39 / 0.97), rgb(8 28 22 / 0.97));
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.28);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    animation: admin-card-in 0.55s ease both;
+}
+
+body:has([data-admin-sidebar]) .card:hover {
+    border-color: rgb(34 211 238 / 0.35);
+    box-shadow: 0 18px 44px rgb(0 0 0 / 0.36), 0 0 28px rgb(34 211 238 / 0.08);
+}
+
+body:has([data-admin-sidebar]) :is(.btn-medical, .btn-primary) {
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #17765a, #0e7490);
+    color: #fff;
+    box-shadow: 0 10px 26px rgb(14 116 144 / 0.22);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+body:has([data-admin-sidebar]) :is(.btn-medical, .btn-primary):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 26px rgb(34 211 238 / 0.38);
+    filter: brightness(1.06);
+}
+
+body:has([data-admin-sidebar]) .btn-secondary {
+    border: 1px solid #2c5245;
+    border-radius: 999px;
+    background: transparent;
+    color: #d5f2e5;
+    box-shadow: none;
+    transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+body:has([data-admin-sidebar]) .btn-secondary:hover {
+    border-color: #22d3ee;
+    background: rgb(34 211 238 / 0.08);
+    color: #effcf6;
+    transform: translateY(-2px);
+}
+
+body:has([data-admin-sidebar]) :is(.form-input, .form-select, .form-textarea) {
+    border-color: #2c5245;
+    background-color: #08201a;
+    color: #effcf6;
+    color-scheme: dark;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.02);
+}
+
+body:has([data-admin-sidebar]) :is(.form-input, .form-select, .form-textarea)::placeholder {
+    color: #6f8f83;
+}
+
+body:has([data-admin-sidebar]) :is(.form-input, .form-select, .form-textarea):focus {
+    border-color: #22d3ee;
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(34 211 238 / 0.18);
+}
+
+body:has([data-admin-sidebar]) .form-label {
+    color: #c9d9d2;
+}
+
+body:has([data-admin-sidebar]) .form-error {
+    color: #fda4af;
+}
+
+body:has([data-admin-sidebar]) .form-input-error {
+    border-color: #fb7185;
+}
+
+body:has([data-admin-sidebar]) .badge-pending {
+    background-color: #2a2312;
+    color: #fcd97a;
+    --tw-ring-color: rgb(251 191 36 / 0.32);
+}
+
+body:has([data-admin-sidebar]) .badge-accepted {
+    background-color: #0d2a20;
+    color: #6ee7b7;
+    --tw-ring-color: rgb(52 211 153 / 0.32);
+}
+
+body:has([data-admin-sidebar]) .badge-refused {
+    background-color: #2a161a;
+    color: #fda4af;
+    --tw-ring-color: rgb(251 113 133 / 0.32);
+}
+
+body:has([data-admin-sidebar]) tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+body:has([data-admin-sidebar]) tbody tr:hover {
+    background-color: rgb(34 211 238 / 0.06);
+}
+
+body:has([data-admin-sidebar]) tbody tr:focus {
+    background-color: rgb(34 211 238 / 0.08);
+    outline: none;
+}
+
+body:has([data-admin-sidebar]) [data-drawer-overlay] {
+    background-color: rgb(2 10 8 / 0.72);
+    backdrop-filter: blur(4px);
+}
+
+body:has([data-admin-sidebar]) [data-appointment-drawer] {
+    border-inline-start: 1px solid #1f4538;
+    background: linear-gradient(180deg, #0c241d, #081b15);
+    box-shadow: -24px 0 60px rgb(0 0 0 / 0.48);
+}
+
+body:has([data-admin-sidebar]) [data-status-modal] .absolute.inset-0 {
+    background-color: rgb(2 10 8 / 0.72);
+    backdrop-filter: blur(4px);
+}
+
+body:has([data-admin-sidebar]) [data-status-modal] [role='dialog'] {
+    border: 1px solid #1f4538;
+    background: linear-gradient(155deg, #0f2b22, #0a1f19);
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.55), 0 0 44px rgb(34 211 238 / 0.08);
+}
+
+body:has([data-admin-sidebar]) > div.fixed.top-4 > div[data-flash] {
+    border: 1px solid #1f5f4a;
+    background-color: #0c241d;
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.4), 0 0 24px rgb(52 211 153 / 0.1);
+}
+
+body:has([data-admin-sidebar]) :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid rgb(34 211 238 / 0.6);
+    outline-offset: 2px;
+}
+
+body:has([data-admin-sidebar]) ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+body:has([data-admin-sidebar]) ::-webkit-scrollbar-track {
+    background: #081b15;
+}
+
+body:has([data-admin-sidebar]) ::-webkit-scrollbar-thumb {
+    border: 2px solid #081b15;
+    border-radius: 999px;
+    background: #1f4538;
+}
+
+body:has([data-admin-sidebar]) ::-webkit-scrollbar-thumb:hover {
+    background: #2c6b58;
+}
+
+@keyframes admin-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has([data-admin-sidebar]) .card {
+        animation: none;
+    }
+}

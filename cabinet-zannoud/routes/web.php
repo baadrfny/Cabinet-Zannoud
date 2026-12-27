@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\TrackingController;
 use Illuminate\Support\Facades\Route;
 
 // Language switcher (FR / AR)
@@ -14,9 +15,19 @@ Route::get('/lang/{locale}', [LanguageController::class, 'switch'])->name('lang.
 
 // Public patient side
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/appointments/slots', [AppointmentController::class, 'slots'])
+    ->middleware('throttle:60,1')
+    ->name('appointments.slots');
 Route::post('/appointments', [AppointmentController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('appointments.store');
+Route::get('/appointment/confirmation', [AppointmentController::class, 'confirmation'])
+    ->name('appointments.confirmation');
+Route::get('/suivi', [TrackingController::class, 'index'])
+    ->name('appointments.track');
+Route::post('/suivi', [TrackingController::class, 'search'])
+    ->middleware('throttle:10,1')
+    ->name('appointments.track.search');
 
 // Doctor authentication
 Route::middleware('guest')->group(function () {

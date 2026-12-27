@@ -15,10 +15,14 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->session()->get('locale', config('app.locale'));
-
-        if (! in_array($locale, ['fr', 'ar'], true)) {
+        if ($request->is('admin', 'admin/*', 'login')) {
             $locale = 'fr';
+        } else {
+            $locale = $request->session()->get('locale', config('app.locale'));
+
+            if (! in_array($locale, ['fr', 'ar'], true)) {
+                $locale = 'fr';
+            }
         }
 
         App::setLocale($locale);

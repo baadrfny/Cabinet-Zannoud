@@ -10,7 +10,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
             @if ($stats['pending'] > 0)
-                <a href="{{ route('admin.appointments.index', ['status' => 'pending']) }}"
+                <a href="{{ route('admin.appointments.index') }}#pending-requests"
                    class="inline-flex items-center gap-2 self-start rounded-full bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-700 ring-1 ring-amber-600/20 transition ring-inset hover:bg-amber-100">
                     <x-icon name="hourglass" class="size-4" />
                     {{ $stats['pending'] }} demande(s) en attente
@@ -121,7 +121,7 @@
                 <h2 class="text-base font-bold text-slate-900">Rendez-vous acceptés aujourd’hui</h2>
                 <p class="mt-0.5 text-xs text-slate-500">{{ now()->locale('fr')->translatedFormat('l d F Y') }}</p>
             </div>
-            <a href="{{ route('admin.appointments.index', ['status' => 'accepted']) }}"
+            <a href="{{ route('admin.appointments.index') }}#accepted-requests"
                class="inline-flex items-center gap-1.5 self-start text-xs font-bold text-medical-700 transition hover:text-medical-500">
                 <span>Toutes les demandes acceptées</span>
                 <x-icon name="chevron-right" class="size-4 flip-rtl" />
@@ -136,7 +136,7 @@
                 <p class="mt-3 text-sm font-bold text-slate-700">Aucun rendez-vous accepté aujourd’hui</p>
                 <p class="mt-1 text-xs text-slate-500">Les rendez-vous confirmés pour la journée apparaîtront ici.</p>
                 @if ($stats['pending'] > 0)
-                    <a href="{{ route('admin.appointments.index', ['status' => 'pending']) }}" class="btn-primary btn-sm mt-5">
+                    <a href="{{ route('admin.appointments.index') }}#pending-requests" class="btn-primary btn-sm mt-5">
                         <x-icon name="hourglass" class="size-4" />
                         <span>Traiter les {{ $stats['pending'] }} demande(s) en attente</span>
                     </a>
@@ -154,7 +154,7 @@
                             <p class="text-xs text-slate-500" dir="ltr">{{ $appointment->phone }}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="badge badge-accepted">{{ $appointment->preferred_period->label() }}</span>
+                            <span class="badge badge-accepted" dir="ltr">{{ $appointment->appointment_time }}</span>
                             <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-700">{{ $appointment->visit_type->label() }}</span>
                             <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-600">{{ $appointment->insurance->label() }}</span>
                         </div>

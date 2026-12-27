@@ -47,16 +47,173 @@ function initBookingForm() {
         return;
     }
 
-    const dateInput = form.querySelector('input[name="preferred_date"]');
+    const dateInput = form.querySelector('input[name="appointment_date"]');
+    const slotsContainer = form.querySelector('[data-slots-container]');
 
     if (dateInput && !dateInput.min) {
         const now = new Date();
         dateInput.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
 
+    if (dateInput && slotsContainer) {
+        const labels = JSON.parse(slotsContainer.dataset.labels || '{}');
+        const slotsUrl = slotsContainer.dataset.slotsUrl;
+        let selectedTime = slotsContainer.dataset.oldTime || '';
+        let requestId = 0;
+
+        const showMessage = (text) => {
+            slotsContainer.innerHTML = '';
+            const message = document.createElement('p');
+            message.className = 'rounded-xl border border-dashed border-brand-200 bg-brand-50 px-3 py-2.5 text-xs font-medium text-slate-600';
+            message.textContent = text;
+            slotsContainer.appendChild(message);
+        };
+
+        const renderSlots = (slots, isClosed) => {
+            slotsContainer.innerHTML = '';
+
+            if (isClosed) {
+                showMessage(labels.closed ?? labels.empty);
+                return;
+            }
+
+            if (!slots.length) {
+                showMessage(labels.empty);
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-3 gap-2 sm:grid-cols-4';
+
+            slots.forEach((slot) => {
+                const label = document.createElement('label');
+                label.className = slot.available
+                    ? 'relative flex cursor-pointer items-center justify-center rounded-xl border border-brand-200 bg-white px-2 py-2.5 text-center text-sm font-bold text-brand-900 transition hover:border-brand-600 has-[:checked]:border-brand-700 has-[:checked]:bg-brand-800 has-[:checked]:text-white'
+                    : 'relative flex cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-100 px-2 py-2.5 text-center text-sm font-bold text-slate-400 opacity-70';
+
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'appointment_time';
+                input.value = slot.time;
+                input.required = true;
+                input.disabled = !slot.available;
+                input.className = 'sr-only';
+
+                if (slot.available && slot.time === selectedTime) {
+                    input.checked = true;
+                }
+
+                const text = document.createElement('span');
+                text.className = 'flex flex-col items-center gap-0.5';
+
+                const time = document.createElement('span');
+                time.dir = 'ltr';
+                time.textContent = slot.time;
+                text.appendChild(time);
+
+                if (!slot.available) {
+                    const booked = document.createElement('span');
+                    booked.className = 'text-[10px] font-semibold uppercase';
+                    booked.textContent = labels.booked ?? '';
+                    text.appendChild(booked);
+                }
+
+                label.appendChild(input);
+                label.appendChild(text);
+                grid.appendChild(label);
+            });
+
+            slotsContainer.appendChild(grid);
+        };
+
+        const loadSlots = async () => {
+            const date = dateInput.value;
+
+            if (!date) {
+                showMessage(labels.selectDate);
+                return;
+            }
+
+            const currentRequest = ++requestId;
+            showMessage(labels.loading);
+
+            try {
+                const response = await fetch(`${slotsUrl}?date=${encodeURIComponent(date)}`, {
+                    headers: { Accept: 'application/json' },
+                });
+
+                if (!response.ok) {
+                    throw new Error('request_failed');
+                }
+
+                const data = await response.json();
+
+                if (currentRequest !== requestId) {
+                    return;
+                }
+
+                renderSlots(data.slots ?? [], Boolean(data.closed || data.past));
+            } catch (error) {
+                if (currentRequest === requestId) {
+                    showMessage(labels.error);
+                }
+            }
+        };
+
+        dateInput.addEventListener('change', () => {
+            selectedTime = '';
+            loadSlots();
+        });
+
+        if (dateInput.value) {
+            loadSlots();
+        }
+    }
+
     if (document.querySelector('[data-booking-errors]')) {
         document.getElementById('rendez-vous')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+}
+
+function initCopyButtons() {
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+        const label = button.querySelector('[data-copy-label]');
+        const originalLabel = label?.textContent ?? '';
+        let timeout;
+
+        button.addEventListener('click', async () => {
+            const value = button.dataset.copy ?? '';
+            let copied = false;
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(value);
+                    copied = true;
+                } else {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = value;
+                    textarea.setAttribute('readonly', '');
+                    textarea.className = 'sr-only';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    copied = document.execCommand('copy');
+                    textarea.remove();
+                }
+            } catch (error) {
+                copied = false;
+            }
+
+            if (!copied || !label) {
+                return;
+            }
+
+            label.textContent = button.dataset.copiedLabel ?? originalLabel;
+            window.clearTimeout(timeout);
+            timeout = window.setTimeout(() => {
+                label.textContent = originalLabel;
+            }, 2000);
+        });
+    });
 }
 
 function initConfirmPrompts() {
@@ -100,7 +257,7 @@ function initCharts() {
     }
 
     Chart.defaults.font.family = window.getComputedStyle(document.body).fontFamily;
-    Chart.defaults.color = '#64748b';
+    Chart.defaults.color = '#b1c4bc';
     Chart.defaults.font.size = 12;
 
     const trendCanvas = document.getElementById('trendChart');
@@ -108,8 +265,8 @@ function initCharts() {
     if (trendCanvas) {
         const context = trendCanvas.getContext('2d');
         const gradient = context.createLinearGradient(0, 0, 0, trendCanvas.parentElement?.clientHeight || 280);
-        gradient.addColorStop(0, 'rgba(29, 78, 216, 0.28)');
-        gradient.addColorStop(1, 'rgba(29, 78, 216, 0.02)');
+        gradient.addColorStop(0, 'rgba(52, 211, 153, 0.28)');
+        gradient.addColorStop(1, 'rgba(34, 211, 238, 0.02)');
 
         const initial = data.trends.week;
         const trendChart = new Chart(context, {
@@ -120,15 +277,15 @@ function initCharts() {
                     {
                         label: 'Demandes',
                         data: initial.values,
-                        borderColor: '#1D4ED8',
+                        borderColor: '#34d399',
                         backgroundColor: gradient,
                         fill: true,
                         tension: 0.35,
                         borderWidth: 2.5,
                         pointRadius: 3,
                         pointHoverRadius: 5,
-                        pointBackgroundColor: '#1D4ED8',
-                        pointBorderColor: '#ffffff',
+                        pointBackgroundColor: '#34d399',
+                        pointBorderColor: '#0c241d',
                         pointBorderWidth: 2,
                     },
                 ],
@@ -140,7 +297,11 @@ function initCharts() {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#0f172a',
+                        backgroundColor: '#08201a',
+                        borderColor: '#1f4538',
+                        borderWidth: 1,
+                        titleColor: '#effcf6',
+                        bodyColor: '#d5f2e5',
                         padding: 10,
                         cornerRadius: 8,
                         displayColors: false,
@@ -156,7 +317,7 @@ function initCharts() {
                         beginAtZero: true,
                         border: { display: false },
                         ticks: { precision: 0, stepSize: 1 },
-                        grid: { color: 'rgba(148, 163, 184, 0.18)' },
+                        grid: { color: 'rgba(126, 224, 185, 0.12)' },
                     },
                 },
             },
@@ -195,7 +356,7 @@ function initCharts() {
                 datasets: [
                     {
                         data: data.status.values,
-                        backgroundColor: ['#F59E0B', '#10B981', '#EF4444'],
+                        backgroundColor: ['#f59e0b', '#34d399', '#fb7185'],
                         borderWidth: 0,
                         hoverOffset: 6,
                     },
@@ -226,7 +387,7 @@ function initCharts() {
                     {
                         label: 'Demandes',
                         data: data.visitTypes.values,
-                        backgroundColor: ['#1D4ED8', '#0F4C45', '#F59E0B'],
+                        backgroundColor: ['#22d3ee', '#34d399', '#a78bfa'],
                         borderRadius: 8,
                         maxBarThickness: 40,
                     },
@@ -242,7 +403,7 @@ function initCharts() {
                         beginAtZero: true,
                         border: { display: false },
                         ticks: { precision: 0, stepSize: 1 },
-                        grid: { color: 'rgba(148, 163, 184, 0.18)' },
+                        grid: { color: 'rgba(126, 224, 185, 0.12)' },
                     },
                     y: { grid: { display: false }, border: { display: false } },
                 },
@@ -281,7 +442,7 @@ function initAppointmentDrawer() {
     const openDrawer = (row) => {
         current = JSON.parse(row.dataset.appointment);
 
-        ['name', 'date', 'period', 'visit_type', 'insurance', 'reason', 'created_at', 'locale', 'id'].forEach((key) => {
+        ['name', 'tracking_code', 'date', 'time', 'visit_type', 'insurance', 'reason', 'created_at', 'locale', 'id'].forEach((key) => {
             setField(key, current[key]);
         });
 
@@ -381,7 +542,7 @@ function initAppointmentDrawer() {
         }
 
         if (modalPatient) {
-            modalPatient.textContent = `${current.name} — ${current.date} (${current.period})`;
+            modalPatient.textContent = `${current.name} — ${current.date} (${current.time})`;
         }
 
         if (modalSubmit) {
@@ -451,6 +612,7 @@ ready(() => {
     initMobileNav();
     initFlashMessages();
     initBookingForm();
+    initCopyButtons();
     initConfirmPrompts();
     initAdminSidebar();
     initCharts();

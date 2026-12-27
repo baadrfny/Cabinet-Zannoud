@@ -2,15 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AppointmentStatus;
 use App\Enums\Insurance;
-use App\Enums\PreferredPeriod;
 use App\Enums\VisitType;
+use App\Models\Appointment;
 use App\Models\CabinetSetting;
 use App\Rules\MoroccanPhone;
 use App\Support\MoroccanPhone as MoroccanPhoneSupport;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class StoreAppointmentRequest extends FormRequest
@@ -38,8 +40,8 @@ class StoreAppointmentRequest extends FormRequest
             'full_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:20', new MoroccanPhone],
             'email' => ['nullable', 'email', 'max:120'],
-            'preferred_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
-            'preferred_period' => ['required', Rule::enum(PreferredPeriod::class)],
+            'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'appointment_time' => ['required', 'date_format:H:i'],
             'visit_type' => ['required', Rule::enum(VisitType::class)],
             'insurance' => ['nullable', Rule::enum(Insurance::class)],
             'reason' => ['nullable', 'string', 'max:1000'],
@@ -53,20 +55,60 @@ class StoreAppointmentRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if ($validator->errors()->has('preferred_date')) {
+                if ($validator->errors()->has('appointment_date') || $validator->errors()->has('appointment_time')) {
                     return;
                 }
 
                 $setting = CabinetSetting::current();
 
                 if (! $setting->booking_enabled) {
-                    $validator->errors()->add('preferred_date', __('messages.validation.booking_disabled'));
+                    $validator->errors()->add('appointment_date', __('messages.validation.booking_disabled'));
 
                     return;
                 }
 
-                if ($setting->isClosedOn((string) $this->input('preferred_date'))) {
-                    $validator->errors()->add('preferred_date', __('messages.validation.closed_date'));
+                $date = (string) $this->input('appointment_date');
+                $time = (string) $this->input('appointment_time');
+
+                if ($setting->isClosedOn($date)) {
+                    $validator->errors()->add('appointment_date', __('messages.validation.closed_date'));
+
+                    return;
+                }
+
+                $slots = $setting->timeSlotsFor($date);
+
+                if ($slots === []) {
+                    $validator->errors()->add('appointment_date', __('messages.validation.closed_date'));
+
+                    return;
+                }
+
+                if (! in_array($time, $slots, true)) {
+                    $validator->errors()->add('appointment_time', __('messages.validation.invalid_slot'));
+
+                    return;
+                }
+
+                $timezone = config('app.timezone');
+
+                if ($date === now($timezone)->toDateString() && Carbon::parse($date.' '.$time, $timezone)->lte(now($timezone))) {
+                    $validator->errors()->add('appointment_time', __('messages.validation.slot_past'));
+
+                    return;
+                }
+
+                $isTaken = Appointment::query()
+                    ->whereDate('appointment_date', $date)
+                    ->whereIn('status', [
+                        AppointmentStatus::Pending->value,
+                        AppointmentStatus::Accepted->value,
+                    ])
+                    ->get()
+                    ->contains(fn (Appointment $appointment): bool => $appointment->appointment_time === $time);
+
+                if ($isTaken) {
+                    $validator->errors()->add('appointment_time', __('messages.validation.slot_taken'));
                 }
             },
         ];
@@ -83,6 +125,7 @@ class StoreAppointmentRequest extends FormRequest
             'email' => __('messages.validation.email'),
             'max' => __('messages.validation.max'),
             'date_format' => __('messages.validation.date_format'),
+            'appointment_time.date_format' => __('messages.validation.time_format'),
             'date' => __('messages.validation.date'),
             'after_or_equal' => __('messages.validation.after_or_equal'),
             'enum' => __('messages.validation.enum'),
@@ -98,8 +141,8 @@ class StoreAppointmentRequest extends FormRequest
             'full_name' => __('messages.fields.full_name'),
             'phone' => __('messages.fields.phone'),
             'email' => __('messages.fields.email'),
-            'preferred_date' => __('messages.fields.preferred_date'),
-            'preferred_period' => __('messages.fields.preferred_period'),
+            'appointment_date' => __('messages.fields.appointment_date'),
+            'appointment_time' => __('messages.fields.appointment_time'),
             'visit_type' => __('messages.fields.visit_type'),
             'insurance' => __('messages.fields.insurance'),
             'reason' => __('messages.fields.reason'),

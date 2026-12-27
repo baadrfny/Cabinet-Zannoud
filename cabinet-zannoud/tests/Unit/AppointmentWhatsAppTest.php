@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use App\Enums\AppointmentStatus;
-use App\Enums\PreferredPeriod;
 use App\Models\Appointment;
 use Tests\TestCase;
 
@@ -24,6 +23,7 @@ class AppointmentWhatsAppTest extends TestCase
         $message = $this->messageFromUrl($url);
 
         $this->assertStringContainsString('Salma Bennani', $message);
+        $this->assertStringContainsString('09:00', $message);
         $this->assertStringContainsString('Venez à 10h30', $message);
         $this->assertStringContainsString('confirmé', $message);
     }
@@ -64,8 +64,8 @@ class AppointmentWhatsAppTest extends TestCase
         return new Appointment(array_merge([
             'full_name' => 'Salma Bennani',
             'phone' => '06 12 34 56 78',
-            'preferred_date' => '2026-12-22',
-            'preferred_period' => PreferredPeriod::Morning,
+            'appointment_date' => '2026-12-22',
+            'appointment_time' => '09:00',
             'locale' => 'fr',
             'status' => AppointmentStatus::Pending,
             'doctor_note' => null,

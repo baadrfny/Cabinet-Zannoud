@@ -62,8 +62,8 @@ class DashboardController extends Controller
 
         $todayAppointments = Appointment::query()
             ->where('status', AppointmentStatus::Accepted->value)
-            ->whereDate('preferred_date', Carbon::today())
-            ->orderByRaw("case when preferred_period = 'morning' then 0 else 1 end")
+            ->whereDate('appointment_date', Carbon::today())
+            ->orderBy('appointment_time')
             ->orderBy('full_name')
             ->limit(5)
             ->get();

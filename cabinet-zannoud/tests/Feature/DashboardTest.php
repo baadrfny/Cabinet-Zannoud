@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\PreferredPeriod;
 use App\Models\Appointment;
 use App\Models\CabinetSetting;
 use App\Models\User;
@@ -12,6 +11,35 @@ use Tests\TestCase;
 class DashboardTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_pages_stay_french_when_the_session_locale_is_arabic(): void
+    {
+        $doctor = User::factory()->create();
+
+        Appointment::factory()->accepted()->create([
+            'appointment_date' => today()->format('Y-m-d'),
+            'appointment_time' => '09:00',
+        ]);
+
+        $this->actingAs($doctor)
+            ->withSession(['locale' => 'ar'])
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Tableau de bord')
+            ->assertSee('Première consultation');
+
+        $this->assertSame('fr', app()->getLocale());
+    }
+
+    public function test_login_page_stays_french_when_the_session_locale_is_arabic(): void
+    {
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('login'))
+            ->assertOk()
+            ->assertSee('Espace du médecin');
+
+        $this->assertSame('fr', app()->getLocale());
+    }
 
     public function test_guests_cannot_access_the_dashboard_or_settings(): void
     {
@@ -25,18 +53,23 @@ class DashboardTest extends TestCase
 
         Appointment::factory()->accepted()->create([
             'full_name' => 'Patient Matin',
-            'preferred_date' => today()->format('Y-m-d'),
-            'preferred_period' => PreferredPeriod::Morning,
+            'appointment_date' => today()->format('Y-m-d'),
+            'appointment_time' => '09:00',
         ]);
         Appointment::factory()->accepted()->create([
             'full_name' => 'Patient AprèsMidi',
-            'preferred_date' => today()->format('Y-m-d'),
-            'preferred_period' => PreferredPeriod::Afternoon,
+            'appointment_date' => today()->format('Y-m-d'),
+            'appointment_time' => '14:00',
         ]);
-        Appointment::factory()->create(['full_name' => 'Patient En Attente']);
+        Appointment::factory()->create([
+            'full_name' => 'Patient En Attente',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:00',
+        ]);
         Appointment::factory()->accepted()->create([
             'full_name' => 'Patient Demain',
-            'preferred_date' => today()->addDay()->format('Y-m-d'),
+            'appointment_date' => today()->addDay()->format('Y-m-d'),
+            'appointment_time' => '09:00',
         ]);
 
         $this->actingAs($doctor)
@@ -49,7 +82,7 @@ class DashboardTest extends TestCase
             ->assertDontSee('Patient Demain')
             ->assertSee('75%')
             ->assertSee(route('admin.appointments.index'), false)
-            ->assertSee('?status=pending', false);
+            ->assertSee('#pending-requests', false);
     }
 
     public function test_dashboard_renders_the_chart_payload(): void
@@ -80,10 +113,12 @@ class DashboardTest extends TestCase
     {
         $doctor = User::factory()->create();
 
-        Appointment::factory()->accepted()->count(6)->create([
-            'preferred_date' => today()->format('Y-m-d'),
-            'preferred_period' => PreferredPeriod::Morning,
-        ]);
+        foreach (['08:30', '09:00', '09:30', '10:00', '10:30', '11:00'] as $time) {
+            Appointment::factory()->accepted()->create([
+                'appointment_date' => today()->format('Y-m-d'),
+                'appointment_time' => $time,
+            ]);
+        }
 
         $response = $this->actingAs($doctor)->get(route('admin.dashboard'));
 

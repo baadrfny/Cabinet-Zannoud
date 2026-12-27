@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\User;
+use App\Support\MoroccanPhone;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,53 +28,97 @@ class AppointmentsTest extends TestCase
     {
         $doctor = User::factory()->create();
 
-        Appointment::factory()->create(['full_name' => 'Patient En Attente']);
-        Appointment::factory()->accepted()->create(['full_name' => 'Patient Accepté']);
-        Appointment::factory()->refused()->create(['full_name' => 'Patient Refusé']);
+        $pending = Appointment::factory()->create([
+            'full_name' => 'Patient En Attente',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:00',
+        ]);
+        Appointment::factory()->accepted()->create([
+            'full_name' => 'Patient Accepté',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:30',
+        ]);
+        Appointment::factory()->refused()->create([
+            'full_name' => 'Patient Refusé',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '10:00',
+        ]);
 
         $this->actingAs($doctor)
             ->get(route('admin.appointments.index'))
             ->assertOk()
             ->assertSee('Demandes de rendez-vous')
             ->assertSee('Patient En Attente')
+            ->assertSee($pending->tracking_code)
+            ->assertSee($pending->appointment_time)
             ->assertSee('Patient Accepté')
             ->assertSee('Patient Refusé')
-            ->assertSee('Toutes <span class="opacity-70">(3)</span>', false)
+            ->assertSeeInOrder([
+                'Toutes les demandes en attente',
+                'Patient En Attente',
+                'Demandes acceptées',
+                'Patient Accepté',
+                'Demandes refusées',
+                'Patient Refusé',
+            ])
             ->assertSee('data-appointment-drawer', false)
             ->assertSee('data-status-modal', false);
     }
 
-    public function test_doctor_can_filter_appointments_by_status(): void
+    public function test_each_status_is_rendered_in_its_own_table(): void
     {
         $doctor = User::factory()->create();
 
-        Appointment::factory()->accepted()->create(['full_name' => 'Patient Accepté']);
-        Appointment::factory()->create(['full_name' => 'Patient En Attente']);
+        Appointment::factory()->create([
+            'full_name' => 'Patient En Attente',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:00',
+        ]);
+        Appointment::factory()->accepted()->create([
+            'full_name' => 'Patient Accepté',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:30',
+        ]);
+        Appointment::factory()->refused()->create([
+            'full_name' => 'Patient Refusé',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '10:00',
+        ]);
 
-        $this->actingAs($doctor)
-            ->get(route('admin.appointments.index', ['status' => 'accepted']))
+        $content = $this->actingAs($doctor)
+            ->get(route('admin.appointments.index'))
             ->assertOk()
-            ->assertSee('Patient Accepté')
-            ->assertDontSee('Patient En Attente');
+            ->getContent();
 
-        $this->actingAs($doctor)
-            ->get(route('admin.appointments.index', ['status' => 'pending']))
-            ->assertOk()
-            ->assertSee('Patient En Attente')
-            ->assertDontSee('Patient Accepté');
+        $pendingTable = strpos($content, 'data-appointment-table="pending-requests"');
+        $acceptedTable = strpos($content, 'data-appointment-table="accepted-requests"');
+        $refusedTable = strpos($content, 'data-appointment-table="refused-requests"');
 
-        $this->actingAs($doctor)
-            ->get(route('admin.appointments.index', ['status' => 'refused']))
-            ->assertOk()
-            ->assertSee('Aucune demande de rendez-vous');
+        $pendingPatient = strpos($content, 'Patient En Attente');
+        $acceptedPatient = strpos($content, 'Patient Accepté');
+        $refusedPatient = strpos($content, 'Patient Refusé');
+
+        $this->assertTrue($pendingPatient > $pendingTable && $pendingPatient < $acceptedTable);
+        $this->assertTrue($acceptedPatient > $acceptedTable && $acceptedPatient < $refusedTable);
+        $this->assertTrue($refusedPatient > $refusedTable);
     }
 
     public function test_doctor_can_search_appointments_by_name_or_phone(): void
     {
         $doctor = User::factory()->create();
 
-        Appointment::factory()->create(['full_name' => 'Salma Bennani', 'phone' => '0612345678']);
-        Appointment::factory()->create(['full_name' => 'Omar Alami', 'phone' => '0698765432']);
+        Appointment::factory()->create([
+            'full_name' => 'Salma Bennani',
+            'phone' => '0612345678',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:00',
+        ]);
+        Appointment::factory()->create([
+            'full_name' => 'Omar Alami',
+            'phone' => '0698765432',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:30',
+        ]);
 
         $this->actingAs($doctor)
             ->get(route('admin.appointments.index', ['search' => 'Bennani']))
@@ -86,6 +131,40 @@ class AppointmentsTest extends TestCase
             ->assertOk()
             ->assertSee('Omar Alami')
             ->assertDontSee('Salma Bennani');
+    }
+
+    public function test_doctor_phone_search_matches_local_international_and_national_formats(): void
+    {
+        $doctor = User::factory()->create();
+
+        $international = Appointment::factory()->create([
+            'full_name' => 'Patient International',
+            'phone' => '+212764480125',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:00',
+        ]);
+        $national = Appointment::factory()->create([
+            'full_name' => 'Patient National',
+            'phone' => '764480125',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:30',
+        ]);
+        Appointment::factory()->create([
+            'full_name' => 'Autre Patient',
+            'phone' => '+212600000000',
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '10:00',
+        ]);
+
+        $this->actingAs($doctor)
+            ->get(route('admin.appointments.index', ['search' => '0764480125']))
+            ->assertOk()
+            ->assertSee('Patient International')
+            ->assertSee('Patient National')
+            ->assertDontSee('Autre Patient');
+
+        $this->assertSame('764480125', MoroccanPhone::nationalDigits($international->phone));
+        $this->assertSame('764480125', MoroccanPhone::nationalDigits($national->phone));
     }
 
     public function test_doctor_can_accept_a_request_with_a_note_and_whatsapp_notification(): void
@@ -145,6 +224,30 @@ class AppointmentsTest extends TestCase
                 'status' => AppointmentStatus::Pending->value,
             ])
             ->assertSessionHasErrors('status');
+    }
+
+    public function test_doctor_cannot_accept_an_appointment_that_conflicts_with_an_accepted_slot(): void
+    {
+        $doctor = User::factory()->create();
+
+        Appointment::factory()->accepted()->create([
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:00',
+        ]);
+        $conflicting = Appointment::factory()->refused()->create([
+            'appointment_date' => '2030-01-01',
+            'appointment_time' => '09:00',
+        ]);
+
+        $this->actingAs($doctor)
+            ->from(route('admin.appointments.index'))
+            ->patch(route('admin.appointments.updateStatus', $conflicting), [
+                'status' => AppointmentStatus::Accepted->value,
+            ])
+            ->assertRedirect(route('admin.appointments.index'))
+            ->assertSessionHasErrors(['status' => __('messages.validation.slot_taken')]);
+
+        $this->assertSame(AppointmentStatus::Refused, $conflicting->refresh()->status);
     }
 
     public function test_doctor_can_delete_a_request(): void

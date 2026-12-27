@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\Insurance;
-use App\Enums\PreferredPeriod;
 use App\Enums\VisitType;
 use App\Models\Appointment;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -23,8 +22,8 @@ class AppointmentFactory extends Factory
             'full_name' => fake()->name(),
             'phone' => '06'.fake()->numerify('########'),
             'email' => fake()->safeEmail(),
-            'preferred_date' => fake()->dateTimeBetween('today', '+2 weeks')->format('Y-m-d'),
-            'preferred_period' => fake()->randomElement(PreferredPeriod::cases()),
+            'appointment_date' => fake()->dateTimeBetween('today', '+2 weeks')->format('Y-m-d'),
+            'appointment_time' => fake()->randomElement(['08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '14:00', '14:30', '15:00']),
             'visit_type' => fake()->randomElement(VisitType::cases()),
             'insurance' => fake()->randomElement(Insurance::cases()),
             'reason' => fake()->optional()->sentence(),

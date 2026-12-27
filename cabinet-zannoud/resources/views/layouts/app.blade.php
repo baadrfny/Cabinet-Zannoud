@@ -14,7 +14,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white font-sans text-slate-700 antialiased">
-    <a href="#accueil" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-brand-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
+    <a href="{{ route('home') }}#accueil" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-brand-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
         {{ __('messages.accessibility.skip') }}
     </a>
 
@@ -31,10 +31,14 @@
             </a>
 
             <nav class="hidden items-center gap-7 lg:flex" aria-label="{{ __('messages.nav.menu') }}">
-                <a href="#accueil" class="text-sm font-semibold text-slate-600 transition hover:text-brand-800">{{ __('messages.nav.home') }}</a>
-                <a href="#services" class="text-sm font-semibold text-slate-600 transition hover:text-brand-800">{{ __('messages.nav.services') }}</a>
-                <a href="#cabinet" class="text-sm font-semibold text-slate-600 transition hover:text-brand-800">{{ __('messages.nav.cabinet') }}</a>
-                <a href="#contact" class="text-sm font-semibold text-slate-600 transition hover:text-brand-800">{{ __('messages.nav.contact') }}</a>
+                <a href="{{ route('home') }}#accueil" class="text-sm font-semibold text-slate-600 transition hover:text-brand-800">{{ __('messages.nav.home') }}</a>
+                <a href="{{ route('home') }}#services" class="text-sm font-semibold text-slate-600 transition hover:text-brand-800">{{ __('messages.nav.services') }}</a>
+                <a href="{{ route('home') }}#cabinet" class="text-sm font-semibold text-slate-600 transition hover:text-brand-800">{{ __('messages.nav.cabinet') }}</a>
+                <a href="{{ route('home') }}#contact" class="text-sm font-semibold text-slate-600 transition hover:text-brand-800">{{ __('messages.nav.contact') }}</a>
+                <a href="{{ route('appointments.track') }}" class="text-sm font-semibold transition {{ request()->routeIs('appointments.track') ? 'text-brand-800' : 'text-slate-600 hover:text-brand-800' }}">{{ __('messages.nav.track') }}</a>
+                @if (session()->has('booked_appointment_id'))
+                    <a href="{{ route('appointments.confirmation') }}" class="text-sm font-semibold transition {{ request()->routeIs('appointments.confirmation') ? 'text-brand-800' : 'text-slate-600 hover:text-brand-800' }}">{{ __('messages.nav.confirmation') }}</a>
+                @endif
             </nav>
 
             <div class="flex items-center gap-3">
@@ -44,7 +48,7 @@
                     <a href="{{ route('lang.switch', ['locale' => 'ar']) }}" class="{{ app()->getLocale() === 'ar' ? 'text-brand-800' : 'text-slate-400 hover:text-brand-700' }}" hreflang="ar" lang="ar">العربية</a>
                 </div>
 
-                <a href="#rendez-vous" class="btn-primary btn-sm hidden sm:inline-flex">
+                <a href="{{ route('home') }}#rendez-vous" class="btn-primary btn-sm hidden sm:inline-flex">
                     <x-icon name="calendar" class="size-4" />
                     <span>{{ __('messages.hero.cta_booking') }}</span>
                 </a>
@@ -57,11 +61,15 @@
 
         <div id="mobile-menu" data-nav-menu class="hidden border-t border-brand-100 bg-white px-4 pt-3 pb-5 sm:px-6 lg:hidden">
             <nav class="flex flex-col gap-1">
-                <a href="#accueil" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.home') }}</a>
-                <a href="#services" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.services') }}</a>
-                <a href="#cabinet" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.cabinet') }}</a>
-                <a href="#contact" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.contact') }}</a>
-                <a href="#rendez-vous" class="btn-primary mt-2 w-full">
+                <a href="{{ route('home') }}#accueil" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.home') }}</a>
+                <a href="{{ route('home') }}#services" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.services') }}</a>
+                <a href="{{ route('home') }}#cabinet" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.cabinet') }}</a>
+                <a href="{{ route('home') }}#contact" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.contact') }}</a>
+                <a href="{{ route('appointments.track') }}" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.track') }}</a>
+                @if (session()->has('booked_appointment_id'))
+                    <a href="{{ route('appointments.confirmation') }}" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{{ __('messages.nav.confirmation') }}</a>
+                @endif
+                <a href="{{ route('home') }}#rendez-vous" class="btn-primary mt-2 w-full">
                     <x-icon name="calendar" class="size-4" />
                     <span>{{ __('messages.hero.cta_booking') }}</span>
                 </a>
@@ -98,10 +106,11 @@
                 <div>
                     <h2 class="text-sm font-bold tracking-wide text-white uppercase">{{ __('messages.footer.quick_links') }}</h2>
                     <ul class="mt-4 space-y-2.5 text-sm">
-                        <li><a href="#services" class="transition hover:text-white">{{ __('messages.nav.services') }}</a></li>
-                        <li><a href="#cabinet" class="transition hover:text-white">{{ __('messages.nav.cabinet') }}</a></li>
-                        <li><a href="#rendez-vous" class="transition hover:text-white">{{ __('messages.nav.booking') }}</a></li>
-                        <li><a href="#contact" class="transition hover:text-white">{{ __('messages.nav.contact') }}</a></li>
+                        <li><a href="{{ route('home') }}#services" class="transition hover:text-white">{{ __('messages.nav.services') }}</a></li>
+                        <li><a href="{{ route('home') }}#cabinet" class="transition hover:text-white">{{ __('messages.nav.cabinet') }}</a></li>
+                        <li><a href="{{ route('home') }}#rendez-vous" class="transition hover:text-white">{{ __('messages.nav.booking') }}</a></li>
+                        <li><a href="{{ route('home') }}#contact" class="transition hover:text-white">{{ __('messages.nav.contact') }}</a></li>
+                        <li><a href="{{ route('appointments.track') }}" class="transition hover:text-white">{{ __('messages.nav.track') }}</a></li>
                         <li><a href="{{ route('login') }}" class="transition hover:text-white">{{ __('messages.footer.admin') }}</a></li>
                     </ul>
                 </div>
@@ -119,30 +128,26 @@
                         </li>
                         <li class="flex gap-2.5">
                             <x-icon name="whatsapp" class="mt-0.5 size-4 shrink-0 text-brand-300" />
-                            <a href="https://wa.me/{{ config('cabinet.whatsapp') }}" target="_blank" rel="noopener" class="transition hover:text-white" dir="ltr">{{ config('cabinet.phone_alt') }}</a>
+                            <a href="https://wa.me/{{ \App\Support\MoroccanPhone::whatsappNumber(config('cabinet.phone_alt')) }}" target="_blank" rel="noopener" class="transition hover:text-white" dir="ltr">{{ config('cabinet.phone_alt') }}</a>
                         </li>
                     </ul>
                 </div>
 
                 <div>
                     <h2 class="text-sm font-bold tracking-wide text-white uppercase">{{ __('messages.footer.hours_title') }}</h2>
+                    @php($cabinetSetting = \App\Models\CabinetSetting::current())
                     <ul class="mt-4 space-y-2 text-sm">
-                        <li class="flex justify-between gap-3">
-                            <span>{{ __('messages.contact.days.mon') }} – {{ __('messages.contact.days.thu') }}</span>
-                            <span class="font-semibold text-white" dir="ltr">08:30 – 17:00</span>
-                        </li>
-                        <li class="flex justify-between gap-3">
-                            <span>{{ __('messages.contact.days.fri') }}</span>
-                            <span class="font-semibold text-white" dir="ltr">08:30 – 18:00</span>
-                        </li>
-                        <li class="flex justify-between gap-3">
-                            <span>{{ __('messages.contact.days.sat') }}</span>
-                            <span class="font-semibold text-white" dir="ltr">09:00 – 16:00</span>
-                        </li>
-                        <li class="flex justify-between gap-3">
-                            <span>{{ __('messages.contact.days.sun') }}</span>
-                            <span class="font-semibold text-brand-300">{{ __('messages.contact.closed') }}</span>
-                        </li>
+                        @foreach (config('cabinet.days') as $day)
+                            @php($hours = $cabinetSetting->hoursFor($day))
+                            <li class="flex justify-between gap-3">
+                                <span>{{ __('messages.contact.days.'.$day) }}</span>
+                                @if ($hours)
+                                    <span class="font-semibold text-white" dir="ltr">{{ $hours['open'] }} – {{ $hours['close'] }}</span>
+                                @else
+                                    <span class="font-semibold text-brand-300">{{ __('messages.contact.closed') }}</span>
+                                @endif
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
             </div>
@@ -161,5 +166,6 @@
        class="fixed bottom-5 end-5 z-40 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-emerald-900/20 transition hover:scale-105 hover:bg-[#20bd5a] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2">
         <x-icon name="whatsapp" class="size-7" />
     </a>
+    @include('partials.fx-layout')
 </body>
 </html>

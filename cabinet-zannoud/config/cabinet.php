@@ -22,4 +22,5 @@ return [
         'sun' => null,
     ],
     'days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+    'slot_minutes' => 30,
 ];
