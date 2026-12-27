@@ -76,7 +76,7 @@ return [
         'languages_value' => 'Français, Arabe',
         'address_label' => 'Adresse',
         'gallery_caption' => 'Le cabinet en images',
-        'gallery_1_alt' => 'Salle d’attente du cabinet',
+        'gallery_1_alt' => 'Accès à la salle d’examen',
         'gallery_2_alt' => 'Salle de consultation',
         'gallery_3_alt' => 'Échographie urologique',
         'gallery_4_alt' => 'Le cabinet — Immeuble Chifaa, Nador',

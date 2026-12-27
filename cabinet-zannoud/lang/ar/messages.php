@@ -76,7 +76,7 @@ return [
         'languages_value' => 'الفرنسية، العربية',
         'address_label' => 'العنوان',
         'gallery_caption' => 'العيادة في صور',
-        'gallery_1_alt' => 'قاعة الانتظار بالعيادة',
+        'gallery_1_alt' => 'مدخل غرفة الفحص',
         'gallery_2_alt' => 'غرفة الاستشارة',
         'gallery_3_alt' => 'جهاز الفحص بالصدى',
         'gallery_4_alt' => 'العيادة — إقامة الشفاء، الناظور',

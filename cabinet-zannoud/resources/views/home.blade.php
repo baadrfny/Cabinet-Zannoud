@@ -124,8 +124,8 @@
     <div data-reveal>
         <img src="{{ asset('images/photo-cabinet.jpeg') }}" alt="{{ __('messages.about.gallery_4_alt') }}" class="aspect-[16/10] w-full rounded-3xl object-cover shadow-xl" loading="lazy">
         <div class="mt-4 grid grid-cols-3 gap-4">
-            @foreach ([1, 2, 3] as $n)
-                <img src="{{ asset("images/cabinet-$n.svg") }}" alt="{{ __("messages.about.gallery_{$n}_alt") }}" class="aspect-[4/3] w-full rounded-2xl object-cover" loading="lazy">
+            @foreach (['dor-chambre.jpeg' => 'gallery_1_alt', 'bereau.jpeg' => 'gallery_2_alt', 'chambre-cabinet.jpeg' => 'gallery_3_alt'] as $image => $altKey)
+                <img src="{{ asset("images/{$image}") }}" alt="{{ __("messages.about.{$altKey}") }}" class="aspect-[4/3] w-full rounded-2xl object-cover" loading="lazy">
             @endforeach
         </div>
         <p class="mt-4 text-center text-xs font-semibold tracking-wide text-slate-500">{{ __('messages.about.gallery_caption') }}</p>
