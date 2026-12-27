@@ -430,6 +430,7 @@
                     src="{{ config('cabinet.map_embed_url') }}"
                     title="{{ __('messages.contact.map_title') }}"
                     class="min-h-[420px] w-full flex-1 border-0"
+                    style="filter: invert(92%) hue-rotate(180deg) contrast(0.9) saturate(0.85);"
                     loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"
                     allowfullscreen></iframe>
