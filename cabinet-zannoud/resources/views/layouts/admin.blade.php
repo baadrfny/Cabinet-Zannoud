@@ -75,7 +75,16 @@
                 </button>
                 <span class="text-sm font-bold text-slate-900">Cabinet d’urologie · Nador</span>
             </div>
-            <span class="hidden text-xs font-medium text-slate-500 sm:block">{{ now()->locale('fr')->translatedFormat('l d F Y') }}</span>
+            <div class="flex items-center gap-3">
+                <span class="hidden text-xs font-medium text-slate-500 sm:block">{{ now()->locale('fr')->translatedFormat('l d F Y') }}</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100">
+                        <x-icon name="log-out" class="size-4" />
+                        <span>Déconnexion</span>
+                    </button>
+                </form>
+            </div>
         </header>
 
         <main id="admin-main" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
