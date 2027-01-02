@@ -24,13 +24,16 @@
     :is(.form-input, .form-select, .form-textarea):focus { border-color:var(--color-brand-600); outline:3px solid rgb(23 118 90 / .2); }
     :is(a, button):focus-visible { outline:3px solid var(--color-brand-500); outline-offset:3px; }
     section[id] { scroll-margin-top:5rem; }
-    /* Hero: the text sits on top of the image on every screen size (plain CSS) */
-    .hx-hero { position:relative; isolation:isolate; overflow:hidden; min-height:600px; display:flex; align-items:center; }
-    .hx-hero-bg { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:75% center; }
-    @media (min-width:768px) {
-        .hx-hero { min-height:max(600px, 48.25vw); }
-        [dir=rtl]        [dir=rtl] .hx-hero-bg { transform:scaleX(-1); }
-    }
+    /* Hero: green background, text on one side, framed photo on the other */
+    .hx-hero { position:relative; isolation:isolate; overflow:hidden; min-height:600px; display:flex; align-items:center; background:radial-gradient(circle at 75% 45%, #17604a 0, #0a2d22 32%, #061510 68%); }
+    [dir=rtl] .hx-hero { background:radial-gradient(circle at 25% 45%, #17604a 0, #0a2d22 32%, #061510 68%); }
+    .hx-grid { display:grid; gap:3.5rem; align-items:center; }
+    @media (min-width:900px) { .hx-grid { grid-template-columns:minmax(0,1fr) 370px; } }
+    .hx-photo { position:relative; width:100%; max-width:350px; margin-inline:auto; }
+    .hx-photo::before { content:""; position:absolute; inset:0; translate:18px 18px; border:2px solid #4cc79a; border-radius:180px 180px 32px 32px; }
+    [dir=rtl] .hx-photo::before { translate:-18px 18px; }
+    .hx-photo::after { content:""; position:absolute; z-index:-1; inset-inline-start:-36px; bottom:40px; width:110px; height:150px; background:radial-gradient(#4cc79a 2px, transparent 2.5px) 0 0 / 18px 18px; opacity:.6; }
+    .hx-photo img { position:relative; display:block; width:100%; aspect-ratio:4/5; object-fit:cover; object-position:center 20%; border:6px solid #e6f1ea; border-radius:180px 180px 32px 32px; box-shadow:0 25px 60px rgb(0 0 0 / .45); }
     .hx-pill { display:inline-flex; align-items:center; gap:.5rem; border:1px solid var(--color-brand-200); border-radius:99px; background:#fff; padding:.45rem 1rem; font-size:.75rem; font-weight:600; color:var(--color-brand-800); }
     .hx-pill-title { color:var(--color-brand-950); }
     .hx-btn { display:inline-flex; align-items:center; gap:.75rem; border-radius:99px; background:var(--color-brand-800); color:#fff; padding:.9rem 1.6rem; font-size:.875rem; font-weight:700; transition:.3s; }
@@ -68,9 +71,7 @@
 
 {{-- Hero --}}
 <section id="accueil" class="hx-hero rounded-b-3xl">
-    <img src="{{ asset('images/back-heros.jpeg') }}" alt="{{ __('messages.hero.portrait_alt') }}" class="hx-hero-bg" width="2918" height="1408" fetchpriority="high">
-
-    <div class="relative mx-auto w-full max-w-6xl px-4 pt-12 pb-32 sm:px-6 lg:px-8">
+    <div class="hx-grid relative mx-auto w-full max-w-6xl px-4 pt-12 pb-32 sm:px-6 lg:px-8">
         <div class="hx-copy max-w-xl text-start" data-reveal>
             <span class="hx-pill"><x-icon name="stethoscope" class="size-4" />{{ __('messages.hero.badge') }}</span>
             <h1 class="mt-6 text-4xl leading-[1.1] font-extrabold tracking-tight text-brand-950 sm:text-5xl xl:text-6xl">
@@ -86,6 +87,10 @@
                 </a>
                 <a href="{{ route('appointments.track') }}" class="hx-pill transition hover:border-brand-400">{{ __('messages.hero.cta_track') }}</a>
             </div>
+        </div>
+
+        <div class="hx-photo">
+            <img src="{{ asset('images/doctor.jpeg') }}" alt="{{ __('messages.hero.portrait_alt') }}" width="995" height="1280" fetchpriority="high">
         </div>
     </div>
 
